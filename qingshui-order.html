@@ -12,41 +12,65 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
-    font-size:16px;line-height:1.4;padding-bottom:96px}
-  header{background:var(--green);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
-  header h1{margin:0;font-size:19px;letter-spacing:.04em}
-  header .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
-  header input{border:0;border-radius:8px;padding:7px 10px;font:inherit;width:150px}
+    font-size:16px;line-height:1.4;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  header{background:var(--green);color:#fff;padding:8px 12px;position:sticky;top:0;z-index:5}
+  header h1{margin:0;font-size:clamp(16px,4.5vw,19px);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+  header input{border:0;border-radius:8px;padding:7px 10px;font:inherit;width:150px;min-height:44px}
   header .count{margin-left:auto;font-size:14px;opacity:.95}
   main{max-width:860px;margin:0 auto;padding:12px}
   .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:10px;padding:9px 14px;cursor:pointer}
+    border-radius:10px;padding:9px 14px;cursor:pointer;min-height:48px}
   button.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
   button.primary:active{background:var(--green-d)}
   button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  @media (max-width:420px){.grid{gap:4px} main{padding:8px}}
+  .grid{display:grid;grid-template-columns:1fr;gap:6px}
+  .grid.wide{grid-template-columns:1fr 1fr;grid-auto-flow:column}
+  @media (max-width:420px){main{padding:8px}}
   .item{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
-    border-radius:10px;padding:6px 8px;min-width:0}
+    border-radius:10px;padding:6px 8px;min-width:0;min-height:60px}
   .item.has{background:var(--hit);border-color:#9fcf96}
-  .item .name{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item.unsure{border-color:#e8a04c;background:#fff4e5}
+  .item .name{flex:1;min-width:0;font-weight:600;font-size:17px;overflow-wrap:anywhere}
   .item .name.flag{color:var(--warn)}
-  .item input.qty{width:58px;text-align:right;font:inherit;font-weight:700;font-size:18px;
-    border:1px solid var(--line);border-radius:8px;padding:6px 6px;background:#fff}
-  .item .unit{width:1.3em;color:var(--sub);text-align:center;flex:none}
+  .item input.qty{width:62px;min-height:48px;text-align:right;font:inherit;font-weight:700;font-size:19px;
+    border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
+  .item input.qty.bad{border-color:#c0392b;background:#fdecea}
+  .item .unit{min-width:1.3em;color:var(--sub);text-align:center;flex:none}
+  .step{flex:none;width:44px;min-height:48px;padding:0;font-size:20px;font-weight:700}
+  .fav{flex:none;width:40px;min-height:48px;padding:0;border:0;background:none;font-size:20px;color:#bbb}
+  .fav.on{color:#e6a817}
+  .searchbar{display:flex;gap:6px;margin-bottom:8px}
+  .searchbar input{flex:1;min-width:0;min-height:48px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chips button{min-height:44px;padding:6px 12px;border-radius:22px}
+  .chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+  .sheet .box{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .sheet h3{margin:0 0 10px;font-size:18px}
+  .sheet .rowline{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);min-height:52px}
+  .sheet .rowline input[type=checkbox]{width:26px;height:26px;flex:none}
+  .sheet .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .sheet .acts button{flex:1;min-width:120px}
+  .sheet pre{white-space:pre-wrap;font:inherit;font-size:17px;background:var(--bg);border-radius:10px;padding:12px;margin:0}
+  .sheet textarea{width:100%;min-height:140px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .warnTxt{color:var(--warn);font-weight:700}
   .item input.ename{flex:1;min-width:0;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px}
   .item input.eunit{width:44px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
-  .item .del{padding:4px 8px;border-radius:8px;color:#a22}
+  .item .del{padding:4px 12px;min-height:48px;border-radius:8px;color:#a22}
   h2{font-size:15px;color:var(--sub);margin:18px 0 6px}
   textarea{width:100%;min-height:220px;font:inherit;font-size:17px;border:1px solid var(--line);
     border-radius:12px;padding:12px;background:#fff;resize:vertical}
-  .opts{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin:6px 0}
+  .opts{display:flex;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--sub);margin:6px 0}
+  .opts label{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px}
+  .opts input{width:24px;height:24px}
   .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
-    padding:10px 12px;display:flex;gap:8px;justify-content:center;z-index:6}
-  .bar button{flex:1;max-width:260px;padding:13px 6px;white-space:nowrap}
-  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;
-    padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:6}
+  .bar button{flex:1;max-width:260px;min-height:56px;padding:10px 4px;font-size:clamp(14px,4vw,16px)}
+  .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:9px 16px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;display:flex;gap:10px;align-items:center;max-width:94vw}
+  .toast button{min-height:40px;background:#fff;color:var(--ink);border:0;font-weight:700;pointer-events:auto}
   .toast.show{opacity:1}
   .note{font-size:13px;color:var(--sub);margin-top:8px}
   #print{display:none}
@@ -82,7 +106,12 @@
     <button id="btnAdd" hidden>＋ 新增品項</button>
     <button id="btnReset" hidden>還原預設品項</button>
     <button id="btnSet">⚙ 辨識設定</button>
+    <button id="btnExport">匯出清單</button>
+    <button id="btnImport">匯入清單</button>
   </div>
+  <div class="searchbar"><input id="search" type="search" placeholder="搜尋品項…" aria-label="搜尋品項"><button id="btnSearchClear" hidden>清除</button></div>
+  <div class="chips" id="chips"></div>
+  <div class="note" id="listVer" style="margin:0 0 8px"></div>
 
   <div id="setPanel" hidden style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
     <div style="font-weight:700;margin-bottom:6px">圖片辨識設定（每台裝置設定一次）</div>
@@ -90,13 +119,14 @@
     <input id="apiKey" type="password" autocomplete="off" placeholder="貼上金鑰"
       style="width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 8px">
     <label class="note" for="model">模型</label>
-    <input id="model" type="text" autocomplete="off"
+    <select id="modelSel" style="width:100%;font:inherit;min-height:48px;border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 8px;background:#fff"></select>
+    <input id="model" type="text" autocomplete="off" placeholder="自訂模型名稱" hidden
       style="width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 8px">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="primary" id="btnSaveSet">儲存</button>
       <button id="btnDelKey">刪除這台的金鑰</button>
     </div>
-    <p class="note">金鑰只存在這台裝置的瀏覽器，不會寫進網頁程式碼。金鑰到 Google AI Studio（aistudio.google.com）申請。</p>
+    <p class="note">金鑰只存在這台裝置的瀏覽器，不會寫進網頁程式碼。金鑰到 Google AI Studio（aistudio.google.com）申請：登入後按「Get API key」建立金鑰，複製貼到上面儲存即可，每台裝置設定一次。注意：按「圖片轉數量」時，照片會傳送到 Google Gemini 辨識手寫數量；不想傳照片就手動填數量。</p>
   </div>
   <div id="scan" class="note" style="margin:0 0 10px;font-size:15px"></div>
   <div class="grid" id="grid"></div>
@@ -108,7 +138,13 @@
     <label><input type="checkbox" id="optTotal" checked> 加品項數</label>
   </div>
   <textarea id="out" spellcheck="false"></textarea>
-  <p class="note">版本 20261126-4。只會列出有填數量的品項；文字框內容可直接再修改。資料只存在這台裝置的瀏覽器。</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <button id="btnCopy">複製文字</button>
+    <button id="btnRegen" hidden>重新產生（捨棄手改）</button>
+  </div>
+  <div class="note" id="editNote"></div>
+  <div class="note" id="sentNote"></div>
+  <p class="note">版本 20261216-1。只會列出有填數量的品項；文字框內容可直接再修改。資料只存在這台裝置的瀏覽器。</p>
 </main>
 
 <div class="bar">
@@ -117,6 +153,7 @@
   <button id="btnPrint">列印 A5</button>
 </div>
 <div class="toast" id="toast"></div>
+<div id="sheet" hidden></div>
 <div id="print"></div>
 <div id="imgView" hidden style="position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.82);display:none;flex-direction:column;align-items:center;padding:12px;gap:10px">
   <div style="color:#fff;font-size:14px">長按圖片可儲存或分享</div>
@@ -133,7 +170,7 @@
 const DEFAULT = [["紅蘿蔔", "件"], ["削青", "把"], ["小青", "把"], ["迷你青", "把"], ["薑母", "件"], ["B薑", "件"], ["薑芽", "斤"], ["薑絲", "斤"], ["蒜仁", "斤"], ["水蓮", "包"], ["小玉米", "盒"], ["皇帝豆", "斤"], ["毛豆仁", "包"], ["毛豆莢", "包"], ["敏豆", "包"], ["荷蘭豆", "件"], ["甜豆", "件"], ["日本山藥", "件"], ["茭白筍", "斤"], ["玉米筍", "包"], ["玉米", "包"], ["貝貝南瓜", "件"], ["菠菜", "件"], ["茼蒿", "件"], ["地瓜葉", "件"], ["高麗菜", "件"], ["香菜", "斤"], ["芹菜管", "K"], ["美白菇", "件"], ["鴻喜菇", "件"], ["金針A", "支"], ["小杏B", "包"], ["小杏C", "包"], ["大香菇", "支"], ["小小菇", "支"], ["青龍椒", "包"], ["龍鬚菜", "件"], ["栗子仁", "包"], ["秋葵", "包"], ["娃娃菜", "件"], ["麻竹筍", "件"], ["菱角", "斤"], ["花生", "斤"], ["朝天椒", "件"], ["大辣椒", "件"], ["韭菜花", "把"], ["芥蘭芽", "件"], ["包心白", "件"], ["青花椰", "件"], ["小黃瓜", "件"], ["馬鈴薯", "件"], ["洋蔥", "件"], ["白苦瓜", "件"], ["水果椒", "件"], ["白蘿蔔", "件"], ["節瓜", "件"]
 ].map(a=>({n:a[0],u:a[1],q:a[2]!=null?String(a[2]):"",flag:!!a[3]}));
 
-const BUILD="20261126-4";
+const BUILD="20261216-1";
 // 自動更新：每次開啟時檢查線上版本，較新就自動重新載入，避免瀏覽器快取舊版
 (function(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -152,6 +189,28 @@ const store={
 };
 let items=(store.get()||{}).items || DEFAULT.map(x=>({...x}));
 let editing=false;
+let filterCat="全部", onlyFilled=false, favOnly=false, searchQ="", outDirty=false, undoSnap=null;
+const FAVK="qingshui-fav-v1", SENTK="qingshui-sent-v1", METAK="qingshui-list-meta-v1";
+let favs=[]; try{favs=JSON.parse(localStorage.getItem(FAVK))||[]}catch(e){}
+function catOf(n){
+  if(/菇|金針|小杏/.test(n)) return "菇類";
+  if(/菜|菠|茼蒿|地瓜葉|香菜|芹|韭菜|芥蘭|龍鬚|水蓮/.test(n)) return "葉菜";
+  if(/瓜|椒|豆|筍|蘿蔔|山藥|南瓜|馬鈴薯|洋蔥|苦瓜|菱角|花生|秋葵|玉米|山藥/.test(n)) return "瓜果";
+  return "其他";
+}
+function validQ(q){return /^\d+(\.\d+)?$/.test(String(q).trim()) && parseFloat(q)>0}
+function pickedItems(){return items.filter(x=>validQ(x.q))}
+function snapshot(){undoSnap=JSON.stringify(items)}
+function doUndo(){if(!undoSnap)return;items=JSON.parse(undoSnap);undoSnap=null;save();render();toast("已復原")}
+function listHash(){let h=0;const t=items.map(x=>x.n+"|"+x.u).join(",");for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36)}
+function showListVer(){
+  let meta={}; try{meta=JSON.parse(localStorage.getItem(METAK))||{}}catch(e){}
+  $("listVer").textContent="清單版本："+items.length+" 項・"+listHash()+(meta.at?"・更新 "+meta.at:"")+"（匯出清單可同步到其他手機）";
+}
+function markListChanged(){try{localStorage.setItem(METAK,JSON.stringify({at:new Date().toLocaleString("zh-TW",{hour12:false})}))}catch(e){} showListVer()}
+function showSheet(html){const sh=$("sheet");sh.innerHTML='<div class="sheet"><div class="box">'+html+'</div></div>';sh.hidden=false;
+  sh.querySelector(".sheet").onclick=e=>{if(e.target.classList.contains("sheet"))closeSheet()};}
+function closeSheet(){$("sheet").hidden=true;$("sheet").innerHTML=""}
 
 const $=id=>document.getElementById(id);
 const grid=$("grid"), out=$("out");
@@ -163,25 +222,85 @@ function paperOrder(list){
   return r;
 }
 
+function renderChips(){
+  const cats=["全部","只看已填","常用","菇類","葉菜","瓜果","其他"];
+  const box=$("chips"); box.innerHTML="";
+  cats.forEach(c=>{
+    const b=document.createElement("button"); b.textContent=c;
+    const on=(c==="只看已填"&&onlyFilled)||(c==="常用"&&favOnly)||(c===filterCat&&c!=="只看已填"&&c!=="常用");
+    b.classList.toggle("on",!!on);
+    b.onclick=()=>{
+      if(c==="只看已填")onlyFilled=!onlyFilled;
+      else if(c==="常用")favOnly=!favOnly;
+      else filterCat=c;
+      render();
+    };
+    box.appendChild(b);
+  });
+}
+function visibleIdx(){
+  let idx=items.map((_,i)=>i);
+  if(searchQ)idx=idx.filter(i=>items[i].n.includes(searchQ));
+  if(onlyFilled)idx=idx.filter(i=>validQ(items[i].q));
+  if(favOnly)idx=idx.filter(i=>favs.includes(items[i].n));
+  if(filterCat!=="全部")idx=idx.filter(i=>catOf(items[i].n)===filterCat);
+  if(favOnly)idx.sort((a,b)=>favs.indexOf(items[a].n)-favs.indexOf(items[b].n));
+  return idx;
+}
 function render(){
+  renderChips(); showListVer();
   grid.innerHTML="";
-  paperOrder(items).forEach(i=>{
+  const idx=visibleIdx();
+  const wide=!editing&&!searchQ&&!onlyFilled&&!favOnly&&filterCat==="全部"&&window.innerWidth>=700;
+  grid.classList.toggle("wide",wide);
+  grid.style.gridTemplateRows=wide?("repeat("+Math.ceil(idx.length/2)+",auto)"):"";
+  if(!idx.length){grid.innerHTML='<div class="note" style="padding:16px">沒有符合的品項</div>'}
+  idx.forEach(i=>{
     const it=items[i], d=document.createElement("div");
-    d.className="item"+(it.q!==""&&!editing?" has":"");
+    d.className="item"+(validQ(it.q)&&!editing?" has":"")+(it.flag?" unsure":"");
     if(editing){
       d.innerHTML='<input class="ename"><input class="eunit"><button class="del" title="刪除">✕</button>';
       const [en,eu,del]=d.children;
       en.value=it.n; eu.value=it.u;
-      en.oninput=()=>{it.n=en.value; it.flag=false; save()};
-      eu.oninput=()=>{it.u=eu.value; save()};
-      del.onclick=()=>{items.splice(i,1); save(); render()};
+      en.oninput=()=>{it.n=en.value; it.flag=false; save(); showListVer()};
+      eu.oninput=()=>{it.u=eu.value; save(); showListVer()};
+      del.onclick=()=>{snapshot();items.splice(i,1);save();markListChanged();render();toast("已刪除「"+it.n+"」",true)};
     }else{
-      d.innerHTML='<span class="name"></span><input class="qty" type="text" inputmode="decimal"><span class="unit"></span>';
-      const [nm,q,u]=d.children;
-      nm.textContent=it.n; if(it.flag){nm.classList.add("flag"); nm.title="照片上看不清楚，請用「編輯品項」改成正確品名";}
-      u.textContent=it.u; q.value=it.q;
+      d.innerHTML='<button class="fav" aria-label="常用">☆</button><span class="name"></span><button class="step" aria-label="減一">−</button><input class="qty" type="text" inputmode="decimal" enterkeyhint="next"><button class="step" aria-label="加一">＋</button><span class="unit"></span>';
+      const [fav,nm,minus,q,plus,u]=d.children;
+      nm.textContent=it.n; if(it.flag){nm.classList.add("flag"); nm.title="辨識不確定，請核對";}
+      u.textContent=it.u; q.value=it.q; q.setAttribute("aria-label",it.n+"數量");
+      q.classList.toggle("bad",it.q!==""&&!validQ(it.q));
+      fav.textContent=favs.includes(it.n)?"★":"☆"; fav.classList.toggle("on",favs.includes(it.n));
+      fav.onclick=()=>{
+        const k=favs.indexOf(it.n);
+        if(k>=0)favs.splice(k,1); else favs.push(it.n);
+        try{localStorage.setItem(FAVK,JSON.stringify(favs))}catch(e){}
+        render();
+      };
+      const setQ=v=>{
+        it.q=v; it.flag=false; q.value=v;
+        q.classList.toggle("bad",v!==""&&!validQ(v));
+        d.classList.toggle("has",validQ(v)); d.classList.remove("unsure");
+        save(); build();
+      };
+      minus.onclick=()=>{const v=(parseFloat(it.q)||0)-1; setQ(v>0?String(v):"")};
+      plus.onclick=()=>{setQ(String((parseFloat(it.q)||0)+1))};
       q.onfocus=()=>q.select();
-      q.oninput=()=>{it.q=q.value.trim(); d.classList.toggle("has",it.q!==""); save(); build()};
+      q.oninput=()=>{
+        const v=q.value.trim();
+        it.q=v; it.flag=false;
+        q.classList.toggle("bad",v!==""&&!validQ(v));
+        d.classList.toggle("has",validQ(v)); d.classList.remove("unsure");
+        save(); build();
+        if(v!==""&&!/^\d+(\.\d*)?$/.test(v))toast("數量只能填數字（小數可以），負數和文字不會列出");
+      };
+      q.onkeydown=e=>{
+        if(e.key==="Enter"){e.preventDefault();
+          const all=[...grid.querySelectorAll("input.qty")], k=all.indexOf(q);
+          if(all[k+1]){all[k+1].focus();all[k+1].select()}
+        }
+      };
     }
     grid.appendChild(d);
   });
@@ -192,7 +311,7 @@ function render(){
 }
 
 function build(){
-  const picked=items.filter(x=>x.q!==""&&x.q!=="0");
+  const picked=pickedItems();
   const lines=[];
   if($("optTitle").checked){
     const v=$("date").value, dt=v?(+v.slice(5,7))+"/"+(+v.slice(8,10)):"";
@@ -200,12 +319,31 @@ function build(){
   }
   picked.forEach((x,k)=>lines.push(($("optNum").checked?(k+1)+". ":"")+x.n+" "+x.q+x.u));
   if($("optTotal").checked&&picked.length) lines.push("共 "+picked.length+" 項");
-  out.value=lines.join("\n");
+  if(outDirty){
+    $("editNote").innerHTML='<span class="warnTxt">文字框已手改，數量變更不會覆寫它。</span>要依數量重新產生請按「重新產生」。';
+    $("btnRegen").hidden=false;
+  }else{
+    out.value=lines.join("\n");
+    $("editNote").textContent=""; $("btnRegen").hidden=true;
+  }
   $("count").textContent="已填 "+picked.length+" / "+items.length+" 項";
+  showSent();
+}
+function sentRec(){try{return JSON.parse(localStorage.getItem(SENTK))||null}catch(e){return null}}
+function showSent(){
+  const r=sentRec(), el=$("sentNote"); if(!el)return;
+  el.textContent=r?("上次用 LINE 分享："+r.at+"（"+r.date+"，共 "+r.n+" 項）"):"";
 }
 
 function save(){store.set({items})}
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1600)}
+let toastTimer=null;
+function toast(t,undo){
+  const e=$("toast"); e.innerHTML="";
+  const sp=document.createElement("span"); sp.textContent=t; e.appendChild(sp);
+  if(undo&&undoSnap){const b=document.createElement("button");b.textContent="復原";b.onclick=()=>{e.classList.remove("show");doUndo()};e.appendChild(b)}
+  e.classList.add("show"); clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>e.classList.remove("show"),undo?8000:2200);
+}
 
 // 兩段式確認（不用瀏覽器彈窗）
 function confirmBtn(btn,label,fn){
@@ -215,17 +353,58 @@ function confirmBtn(btn,label,fn){
     setTimeout(()=>{if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label}},2500);
   };
 }
-confirmBtn($("btnClear"),"全部清空",()=>{items.forEach(x=>x.q="");save();render();toast("已清空")});
-confirmBtn($("btnReset"),"還原預設品項",()=>{items=DEFAULT.map(x=>({...x,q:""}));save();render();toast("已還原")});
+confirmBtn($("btnClear"),"全部清空",()=>{snapshot();items.forEach(x=>{x.q="";x.flag=false});save();render();toast("已清空",true)});
+confirmBtn($("btnReset"),"還原預設品項",()=>{snapshot();items=DEFAULT.map(x=>({...x,q:""}));save();markListChanged();render();toast("已還原預設品項",true)});
 $("btnEdit").onclick=()=>{editing=!editing;render()};
 $("btnAdd").onclick=()=>{items.push({n:"",u:"件",q:""});save();render();
   const e=grid.querySelectorAll(".ename");e[e.length-1].focus()};
 ["optTitle","optNum","optTotal","date"].forEach(id=>$(id).onchange=build);
 
+$("search").oninput=()=>{searchQ=$("search").value.trim();$("btnSearchClear").hidden=!searchQ;render()};
+$("btnSearchClear").onclick=()=>{$("search").value="";searchQ="";$("btnSearchClear").hidden=true;render()};
+window.addEventListener("resize",()=>{if(!editing)render()});
+out.addEventListener("input",()=>{outDirty=true;build()});
+$("btnRegen").onclick=()=>{outDirty=false;build();toast("已依數量重新產生")};
+$("btnCopy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(out.value);toast("已複製文字")}
+  catch(e){out.focus();out.select();toast("請長按文字框複製")}
+};
+$("btnExport").onclick=async()=>{
+  const payload=JSON.stringify({app:"qingshui-order",ver:listHash(),items:items.map(x=>({n:x.n,u:x.u}))});
+  try{await navigator.clipboard.writeText(payload);toast("清單已複製，貼到其他手機「匯入清單」即可同步")}
+  catch(e){showSheet("<h3>匯出清單</h3><p class='note'>複製下面整段，貼到其他手機的「匯入清單」。</p><textarea readonly></textarea><div class='acts'><button onclick='closeSheet()'>關閉</button></div>");
+    document.querySelector("#sheet textarea").value=payload;}
+};
+$("btnImport").onclick=()=>{
+  showSheet("<h3>匯入清單</h3><p class='note'>貼上從其他手機匯出的清單。匯入會取代目前品項（數量保留同名品項），可復原。</p><textarea id='impTxt' placeholder='貼上清單內容'></textarea><div class='acts'><button onclick='closeSheet()'>取消</button><button class='primary' id='impGo'>匯入</button></div>");
+  $("impGo").onclick=()=>{
+    try{
+      const data=JSON.parse($("impTxt").value);
+      const list=Array.isArray(data)?data:data.items;
+      if(!Array.isArray(list)||!list.length||!list.every(x=>x&&typeof x.n==="string"))throw 0;
+      snapshot();
+      const oldQ={}; items.forEach(x=>oldQ[x.n]=x.q);
+      items=list.map(x=>({n:String(x.n),u:String(x.u||"件"),q:oldQ[x.n]||"",flag:false}));
+      save(); markListChanged(); closeSheet(); render(); toast("已匯入 "+items.length+" 項清單",true);
+    }catch(e){toast("匯入失敗：內容格式不對")}
+  };
+};
 $("btnLine").onclick=()=>{
-  const a=document.createElement("a");
-  a.href="https://line.me/R/share?text="+encodeURIComponent(out.value);
-  a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+  const picked=pickedItems();
+  if(!picked.length&&!outDirty){toast("還沒有填數量的品項");return}
+  const r=sentRec(), dv=$("date").value;
+  const dup=r&&r.date===dv&&r.text===out.value;
+  showSheet("<h3>用 LINE 分享前確認</h3><p class='note'>日期 "+dv+"・共 "+picked.length+" 項"+(outDirty?"・文字已手改":"")+"</p>"+
+    (dup?"<p class='warnTxt'>這份內容今天已分享過，確定要再傳一次？</p>":"")+
+    "<pre></pre><div class='acts'><button onclick='closeSheet()'>取消</button><button class='primary' id='lineGo'>開啟 LINE 分享</button></div>");
+  document.querySelector("#sheet pre").textContent=out.value;
+  $("lineGo").onclick=()=>{
+    try{localStorage.setItem(SENTK,JSON.stringify({at:new Date().toLocaleString("zh-TW",{hour12:false}),date:dv,n:picked.length,text:out.value}))}catch(e){}
+    closeSheet(); showSent();
+    const a=document.createElement("a");
+    a.href="https://line.me/R/share?text="+encodeURIComponent(out.value);
+    a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+  };
 };
 
 // ---- 圖片轉數量：上傳叫貨表照片，由 Gemini 辨識手寫數量 ----
@@ -235,14 +414,22 @@ function cfgGet(){try{return JSON.parse(localStorage.getItem(CFG))||{}}catch(e){
 function cfgSet(v){try{localStorage.setItem(CFG,JSON.stringify(v));return true}catch(e){return false}}
 let scanning=false;
 function scanMsg(t,warn){const e=$("scan");e.textContent=t;e.style.color=warn?"var(--warn)":"var(--sub)"}
+const MODEL_OPTS=[DEFAULT_MODEL].concat(FALLBACK_MODELS);
 function openSet(show){
-  const c=cfgGet();
-  $("apiKey").value=c.key||""; $("model").value=c.model||DEFAULT_MODEL;
+  const c=cfgGet(), cur=c.model||DEFAULT_MODEL;
+  $("apiKey").value=c.key||"";
+  const sel=$("modelSel"); sel.innerHTML="";
+  MODEL_OPTS.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=m+(m===DEFAULT_MODEL?"（預設）":"（備用）");sel.appendChild(o)});
+  const oc=document.createElement("option");oc.value="__custom";oc.textContent="自訂模型…";sel.appendChild(oc);
+  if(MODEL_OPTS.includes(cur)){sel.value=cur;$("model").hidden=true;$("model").value=""}
+  else{sel.value="__custom";$("model").hidden=false;$("model").value=cur}
+  sel.onchange=()=>{$("model").hidden=sel.value!=="__custom"};
   $("setPanel").hidden=!show;
 }
+function chosenModel(){return $("modelSel").value==="__custom"?($("model").value.trim()||DEFAULT_MODEL):$("modelSel").value}
 $("btnSet").onclick=()=>openSet($("setPanel").hidden);
 $("btnSaveSet").onclick=()=>{
-  const ok=cfgSet({key:$("apiKey").value.trim(),model:$("model").value.trim()||DEFAULT_MODEL});
+  const ok=cfgSet({key:$("apiKey").value.trim(),model:chosenModel()});
   $("setPanel").hidden=true; toast(ok?"已儲存":"這個瀏覽器無法儲存設定");
 };
 $("btnDelKey").onclick=()=>{cfgSet({model:cfgGet().model||DEFAULT_MODEL});openSet(true);toast("已刪除金鑰")};
@@ -316,19 +503,44 @@ $("file").onchange=async()=>{
     const m=text.map(p=>p.text||"").join("").match(/\{[\s\S]*\}/);
     if(!m) throw new Error("parse");
     const data=JSON.parse(m[0]);
-    items.forEach(x=>x.q="");
-    let n=0;
+    const unsure=(data.unsure||[]).map(String);
+    const rows=[];
     (data.items||[]).forEach(o=>{
       const it=items[Number(o.id)-1], q=String(o.q==null?"":o.q).replace(/[^0-9.]/g,"");
-      if(it&&q!==""){it.q=q;n++}
+      if(it&&validQ(q))rows.push({it,q,unsure:unsure.includes(it.n)});
     });
-    const others=(data.other||[]).filter(o=>o&&o.n).map(o=>String(o.n)+" "+String(o.q||"")+String(o.u||""));
-    const unsure=(data.unsure||[]).map(String);
-    save(); render();
-    let msg="已辨識 "+n+" 項，請對照照片核對後再送出。";
-    if(unsure.length) msg+=" 不確定："+unsure.join("、")+"。";
-    if(others.length) msg+=" 清單沒有的品項（請手動處理）："+others.join("、")+"。";
-    scanMsg(msg,unsure.length||others.length);
+    const others=(data.other||[]).filter(o=>o&&o.n).map(o=>({n:String(o.n),q:String(o.q||"").replace(/[^0-9.]/g,""),u:String(o.u||"件")}));
+    if(!rows.length&&!others.length){scanMsg("沒有辨識到數量，請對照照片手動填，或重拍清楚一點。",true);}
+    else{
+      scanMsg("辨識完成，請核對後套用（不會清掉手填數量）。",unsure.length>0);
+      let html="<h3>辨識結果核對</h3><p class='note'>勾選的才會套用；沒辨識到的品項保留原本手填數量。橘色是不確定項，請對照照片確認。</p>";
+      rows.forEach((r,k)=>{
+        html+="<label class='rowline'><input type='checkbox' class='recRow' data-k='"+k+"' checked><span style='flex:1'>"+
+          (r.unsure?"<span class='warnTxt'>⚠ </span>":"")+"<b></b></span><span class='note'>目前 "+(r.it.q||"—")+" → </span><b>"+r.q+r.it.u+"</b></label>";
+      });
+      others.forEach((o,k)=>{
+        html+="<label class='rowline'><input type='checkbox' class='recOther' data-k='"+k+"'><span style='flex:1'><span class='warnTxt'>清單外</span> <b></b></span><b>"+o.q+o.u+"</b></label>";
+      });
+      html+="<div class='acts'><button onclick='closeSheet()'>取消，不套用</button><button class='primary' id='recApply'>套用勾選結果</button></div>";
+      showSheet(html);
+      document.querySelectorAll("#sheet .rowline b").forEach((b,k)=>{
+        const all=rows.map(r=>r.it.n).concat(others.map(o=>o.n));
+        if(all[k]!=null)b.textContent=all[k];
+      });
+      $("recApply").onclick=()=>{
+        snapshot(); let n=0;
+        document.querySelectorAll(".recRow:checked").forEach(cb=>{
+          const r=rows[+cb.dataset.k]; r.it.q=r.q; r.it.flag=r.unsure; n++;
+        });
+        document.querySelectorAll(".recOther:checked").forEach(cb=>{
+          const o=others[+cb.dataset.k];
+          items.push({n:o.n,u:o.u,q:validQ(o.q)?o.q:"",flag:false}); n++;
+        });
+        save(); markListChanged(); closeSheet(); render();
+        scanMsg("已套用辨識結果 "+n+" 項，請再核對一次後送出。",unsure.length>0);
+        toast("已套用辨識結果",true);
+      };
+    }
   }catch(e){
     const s=e&&e.status;
     let msg="辨識失敗，請重拍清楚一點再試一次。";
@@ -346,7 +558,7 @@ $("file").onchange=async()=>{
 // ---- 列印 A5：有填數量的品項分兩排，字級自動放到最大 ----
 function textEm(t){let w=0;for(const ch of String(t)) w+=/[\u0000-\u00ff]/.test(ch)?0.62:1;return w}
 function buildPrint(){
-  const picked=items.filter(x=>x.q!==""&&x.q!=="0");
+  const picked=pickedItems();
   const box=$("print"); box.innerHTML="";
   if(!picked.length) return false;
   const PAGE_W=148-14, PAGE_H=210-14, TITLE=11+2, GAP=24;   // mm，A5 直式扣掉邊界
@@ -381,7 +593,7 @@ $("btnPrint").onclick=()=>{
 const FONT='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 let imgBlob=null, imgUrl=null;
 function drawImage(){
-  const picked=items.filter(x=>x.q!==""&&x.q!=="0");
+  const picked=pickedItems();
   if(!picked.length) return null;
   const S=12;                                   // 每 mm 幾個像素（A5 = 1776×2520）
   const W=148*S, H=210*S, PAD=7*S, GAP=24*S, TITLE=11*S;
