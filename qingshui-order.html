@@ -144,7 +144,7 @@
   </div>
   <div class="note" id="editNote"></div>
   <div class="note" id="sentNote"></div>
-  <p class="note">版本 20261216-1。只會列出有填數量的品項；文字框內容可直接再修改。資料只存在這台裝置的瀏覽器。</p>
+  <p class="note">版本 20261225-1。只會列出有填數量的品項；文字框內容可直接再修改。資料只存在這台裝置的瀏覽器。</p>
 </main>
 
 <div class="bar">
@@ -170,7 +170,7 @@
 const DEFAULT = [["紅蘿蔔", "件"], ["削青", "把"], ["小青", "把"], ["迷你青", "把"], ["薑母", "件"], ["B薑", "件"], ["薑芽", "斤"], ["薑絲", "斤"], ["蒜仁", "斤"], ["水蓮", "包"], ["小玉米", "盒"], ["皇帝豆", "斤"], ["毛豆仁", "包"], ["毛豆莢", "包"], ["敏豆", "包"], ["荷蘭豆", "件"], ["甜豆", "件"], ["日本山藥", "件"], ["茭白筍", "斤"], ["玉米筍", "包"], ["玉米", "包"], ["貝貝南瓜", "件"], ["菠菜", "件"], ["茼蒿", "件"], ["地瓜葉", "件"], ["高麗菜", "件"], ["香菜", "斤"], ["芹菜管", "K"], ["美白菇", "件"], ["鴻喜菇", "件"], ["金針A", "支"], ["小杏B", "包"], ["小杏C", "包"], ["大香菇", "支"], ["小小菇", "支"], ["青龍椒", "包"], ["龍鬚菜", "件"], ["栗子仁", "包"], ["秋葵", "包"], ["娃娃菜", "件"], ["麻竹筍", "件"], ["菱角", "斤"], ["花生", "斤"], ["朝天椒", "件"], ["大辣椒", "件"], ["韭菜花", "把"], ["芥蘭芽", "件"], ["包心白", "件"], ["青花椰", "件"], ["小黃瓜", "件"], ["馬鈴薯", "件"], ["洋蔥", "件"], ["白苦瓜", "件"], ["水果椒", "件"], ["白蘿蔔", "件"], ["節瓜", "件"]
 ].map(a=>({n:a[0],u:a[1],q:a[2]!=null?String(a[2]):"",flag:!!a[3]}));
 
-const BUILD="20261216-1";
+const BUILD="20261225-1";
 // 自動更新：每次開啟時檢查線上版本，較新就自動重新載入，避免瀏覽器快取舊版
 (function(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -449,6 +449,107 @@ function toJpegBase64(file){
     img.src=url;
   });
 }
+function cropJpegBase64(file,x0,x1){
+  return new Promise((res,rej)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const max=1800, sc=Math.min(1,max/Math.max(img.width,img.height));
+      const sx=Math.round(img.width*x0), sw=Math.max(1,Math.round(img.width*(x1-x0)));
+      const c=document.createElement("canvas");
+      c.width=Math.round(sw*sc); c.height=Math.round(img.height*sc);
+      c.getContext("2d").drawImage(img,sx,0,sw,img.height,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg",0.9).split(",")[1]);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("image"))};
+    img.src=url;
+  });
+}
+function columnPrompt(col,colName){
+  const list=col.map(x=>x.id+". "+x.n+"（"+x.u+"）").join("\n");
+  return "這是一張蔬果「叫貨表」的"+colName+"照片（畫面只含這一欄，另一欄不要回報）。表格每一格是：印刷的品名、手寫的數量、印刷的單位。\n"+
+    "這一欄由上到下的品項（編號. 品名（單位））：\n"+list+"\n\n"+
+    "請逐格回報這一欄的每一格，全部都要回報（包括空白格），不要漏格：\n"+
+    "- 有手寫數字：q 填數字字串；完全空白：q 填空字串 \"\"。\n"+
+    "- 數字被劃掉或塗改到看不出來：q 填 \"x\"。\n"+
+    "- 每格給 conf：確定填 \"high\"，稍微遲疑就填 \"low\"。\n"+
+    "規則：\n- 只讀手寫的數字，單位是印刷的，不要把單位當成數字。\n"+
+    "- 一律以格子位置決定編號（由上到下依序對應上面的清單）。紙本上印刷的品名可能和清單不同，或被手寫塗改（例如印刷「蒜苗」被改寫成「白K」），照位置回報，不要因為品名對不上就跳過或放進 other。\n"+
+    "- 簡寫：「K」接在顏色後面代表蘿蔔，紅K=紅蘿蔔、白K=白蘿蔔。\n"+
+    "- 本欄以外的品項不要放進 cells；只有寫在表格格子以外、完全無法對應位置的額外品項才放進 other。\n"+
+    "書寫習慣提醒（這位書寫者）：\n"+
+    "- 20 是連筆寫法，看起來像「>0」或一個勾加圓圈，就是 20；30 同理像「>0」但第一筆是 3。\n"+
+    "- 12 的 2 寫得像英文字母 Z；24 常寫成快速連筆（斜勾加豎筆）。\n"+
+    "- 手寫 1 是一豎、7 有時帶勾、4 是尖角形、9 尾巴向下、0 是小圓圈、6 有明顯下圈。\n"+
+    "只輸出 JSON，不要其他文字，格式：\n"+
+    '{"cells":[{"id":編號,"q":"數量或空字串或x","conf":"high或low"}],"other":[{"n":"品名","q":"數量","u":"單位"}],"unsure":["品名"]}';
+}
+async function callGemini(key,models,prompt,b64){
+  const reqBody=JSON.stringify({
+    contents:[{parts:[{text:prompt},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],
+    generationConfig:{responseMimeType:"application/json",temperature:0}
+  });
+  // 模型忙線或額度滿時，自動換備用模型重試
+  let lastErr=null;
+  for(let i=0;i<models.length;i++){
+    if(i>0) scanMsg("模型忙線中，改用備用模型重試（"+models[i]+"）…");
+    let resp=null;
+    try{
+      resp=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
+        encodeURIComponent(models[i])+":generateContent",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","x-goog-api-key":key},
+        body:reqBody
+      });
+    }catch(e){ lastErr=e; break; }
+    if(resp.ok){
+      const body=await resp.json();
+      const parts=(((body.candidates||[])[0]||{}).content||{}).parts||[];
+      const m=parts.map(p=>p.text||"").join("").match(/\{[\s\S]*\}/);
+      if(!m) throw new Error("parse");
+      return {data:JSON.parse(m[0]),model:models[i]};
+    }
+    let detail=""; try{detail=((await resp.json()).error||{}).message||""}catch(e){}
+    lastErr=new Error(detail); lastErr.status=resp.status;
+    const retry=resp.status===429||resp.status===404||resp.status>=500;
+    if(!retry) break;
+    await new Promise(r=>setTimeout(r,1200));
+  }
+  throw lastErr||new Error("");
+}
+async function scanColumn(key,models,col,colName,b64,fullB64){
+  const prompt=columnPrompt(col,colName);
+  try{ return await callGemini(key,models,prompt,b64); }
+  catch(e){
+    scanMsg(colName+"辨識失敗，改用整張照片重試一次…",true);
+    return await callGemini(key,models,prompt,fullB64);
+  }
+}
+function mergeScanColumn(acc,colIds,data){
+  const inCol={}; colIds.forEach(id=>inCol[id]=true);
+  (data.unsure||[]).forEach(n=>acc.unsureNames.push(String(n)));
+  (data.cells||[]).forEach(cell=>{
+    if(!cell) return;
+    const id=Number(cell.id);
+    if(!inCol[id]) return;
+    let q=String(cell.q==null?"":cell.q).trim();
+    if(/^x$/i.test(q)){ acc.cells[id]={q:"x",unsure:true}; return; }
+    q=q.replace(/[^0-9.]/g,"");
+    if(q==="") return;
+    acc.cells[id]={q:q,unsure:String(cell.conf||"").toLowerCase()==="low"};
+  });
+  (data.other||[]).forEach(o=>{
+    if(o&&o.n&&!acc.others.some(x=>x.n===String(o.n)))
+      acc.others.push({n:String(o.n),q:String(o.q||"").replace(/[^0-9.]/g,""),u:String(o.u||"件")});
+  });
+}
+function scanModelNote(usedModels,primary){
+  const uniq=[...new Set(usedModels)];
+  const fb=uniq.filter(m=>m!==primary);
+  let note="使用模型："+uniq.join("、");
+  if(fb.length) note+="（含備用模型 "+fb.join("、")+"）";
+  return note;
+}
 $("btnPhoto").onclick=()=>{
   if(scanning) return;
   if(!cfgGet().key){openSet(true);scanMsg("請先貼上 Gemini API 金鑰並儲存，再按一次「圖片轉數量」。",true);return}
@@ -459,64 +560,48 @@ $("file").onchange=async()=>{
   const c=cfgGet();
   scanning=true; $("btnPhoto").textContent="辨識中…"; scanMsg("辨識中，請稍候…");
   try{
-    const b64=await toJpegBase64(f);
-    const list=items.map((x,i)=>(i+1)+". "+x.n+"（"+x.u+"）").join("\n");
-    const prompt="這是一張蔬果「叫貨表」的照片，表格每一格是：印刷的品名、手寫的數量、印刷的單位。\n"+
-      "請找出所有有手寫數量的格子，回傳數量。沒有手寫數量的品項不要回傳。\n"+
-      "品項清單（編號. 品名（單位））：\n"+list+"\n\n"+
-      "規則：\n- 只讀手寫的數字，單位是印刷的，不要把單位當成數字。\n"+
-      "- 清單順序和紙本格子位置完全一致：左欄由上到下是 1 到 "+Math.ceil(items.length/2)+"，右欄由上到下是 "+(Math.ceil(items.length/2)+1)+" 到 "+items.length+"。\n"+
-      "- 紙本上印刷的品名可能和清單不同，或被手寫塗改（例如印刷「蒜苗」被改寫成「白K」）。遇到這種情況一律以格子位置決定編號，不要因為品名對不上就放進 other。\n"+
-      "- 簡寫：「K」接在顏色後面代表蘿蔔，紅K=紅蘿蔔、白K=白蘿蔔。\n"+
-      "- 只有寫在表格格子以外、完全無法對應位置的額外品項才放進 other。\n"+
-      "- 數字看不清楚時仍給出最可能的值，並把該品名加進 unsure。\n"+
-      "只輸出 JSON，不要其他文字，格式：\n"+
-      '{"items":[{"id":編號,"q":"數量"}],"other":[{"n":"品名","q":"數量","u":"單位"}],"unsure":["品名"]}';
-    const reqBody=JSON.stringify({
-      contents:[{parts:[{text:prompt},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],
-      generationConfig:{responseMimeType:"application/json",temperature:0}
-    });
-    // 模型忙線或額度滿時，自動換備用模型重試
+    const fullB64=await toJpegBase64(f);
     const models=[c.model||DEFAULT_MODEL].concat(FALLBACK_MODELS.filter(m=>m!==(c.model||DEFAULT_MODEL)));
-    let resp=null, lastErr=null;
-    for(let i=0;i<models.length;i++){
-      if(i>0) scanMsg("模型忙線中，改用備用模型重試（"+models[i]+"）…");
+    const half=Math.ceil(items.length/2);
+    const cols=[
+      {name:"左欄",x0:0,x1:0.52,col:items.slice(0,half).map((x,i)=>({id:i+1,n:x.n,u:x.u}))},
+      {name:"右欄",x0:0.44,x1:1,col:items.slice(half).map((x,i)=>({id:half+i+1,n:x.n,u:x.u}))}
+    ];
+    const acc={cells:{},others:[],unsureNames:[]};
+    const usedModels=[], failedCols=[];
+    let lastColErr=null;
+    for(const cc of cols){
+      if(!cc.col.length) continue;
+      scanMsg("辨識中（"+cc.name+"）…");
       try{
-        resp=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
-          encodeURIComponent(models[i])+":generateContent",{
-          method:"POST",
-          headers:{"Content-Type":"application/json","x-goog-api-key":c.key},
-          body:reqBody
-        });
-      }catch(e){ lastErr=e; resp=null; break; }
-      if(resp.ok) break;
-      let detail=""; try{detail=((await resp.json()).error||{}).message||""}catch(e){}
-      lastErr=new Error(detail); lastErr.status=resp.status;
-      const retry=resp.status===429||resp.status===404||resp.status>=500;
-      resp=null;
-      if(!retry) break;
-      await new Promise(r=>setTimeout(r,1200));
+        const colB64=await cropJpegBase64(f,cc.x0,cc.x1);
+        const r=await scanColumn(c.key,models,cc.col,cc.name,colB64,fullB64);
+        usedModels.push(r.model);
+        mergeScanColumn(acc,cc.col.map(x=>x.id),r.data);
+      }catch(e){ failedCols.push(cc.name); lastColErr=e; }
     }
-    if(!resp) throw lastErr||new Error("");
-    const body=await resp.json();
-    const text=(((body.candidates||[])[0]||{}).content||{}).parts||[];
-    const m=text.map(p=>p.text||"").join("").match(/\{[\s\S]*\}/);
-    if(!m) throw new Error("parse");
-    const data=JSON.parse(m[0]);
-    const unsure=(data.unsure||[]).map(String);
-    const rows=[];
-    (data.items||[]).forEach(o=>{
-      const it=items[Number(o.id)-1], q=String(o.q==null?"":o.q).replace(/[^0-9.]/g,"");
-      if(it&&validQ(q))rows.push({it,q,unsure:unsure.includes(it.n)});
+    if(cols.some(x=>x.col.length)&&failedCols.length===cols.filter(x=>x.col.length).length) throw lastColErr||new Error("");
+    const rows=[], xrows=[];
+    Object.keys(acc.cells).map(Number).sort((a,b)=>a-b).forEach(id=>{
+      const it=items[id-1], cell=acc.cells[id]; if(!it) return;
+      if(cell.q==="x") xrows.push({it:it});
+      else if(validQ(cell.q)) rows.push({it:it,q:cell.q,unsure:cell.unsure||acc.unsureNames.includes(it.n)});
     });
-    const others=(data.other||[]).filter(o=>o&&o.n).map(o=>({n:String(o.n),q:String(o.q||"").replace(/[^0-9.]/g,""),u:String(o.u||"件")}));
-    if(!rows.length&&!others.length){scanMsg("沒有辨識到數量，請對照照片手動填，或重拍清楚一點。",true);}
+    const others=acc.others;
+    const unsure=rows.filter(r=>r.unsure).map(r=>r.it.n);
+    const modelNote=scanModelNote(usedModels,models[0]);
+    const failNote=failedCols.length?("⚠ "+failedCols.join("、")+"辨識失敗，該欄請對照照片手動填。"):"";
+    if(!rows.length&&!others.length&&!xrows.length){scanMsg("沒有辨識到數量，請對照照片手動填，或重拍清楚一點。",true);}
     else{
-      scanMsg("辨識完成，請核對後套用（不會清掉手填數量）。",unsure.length>0);
-      let html="<h3>辨識結果核對</h3><p class='note'>勾選的才會套用；沒辨識到的品項保留原本手填數量。橘色是不確定項，請對照照片確認。</p>";
+      scanMsg("辨識完成，請核對後套用（不會清掉手填數量）。"+modelNote+(failNote?" "+failNote:""),unsure.length>0||xrows.length>0||failedCols.length>0);
+      let html="<h3>辨識結果核對</h3><p class='note'>勾選的才會套用；沒辨識到的品項保留原本手填數量。橘色是不確定項（預設不勾），請對照照片確認後再勾。</p>"+
+        "<p class='note'>"+modelNote+"</p>"+(failNote?"<p class='note'><span class='warnTxt'>"+failNote+"</span></p>":"");
       rows.forEach((r,k)=>{
-        html+="<label class='rowline'><input type='checkbox' class='recRow' data-k='"+k+"' checked><span style='flex:1'>"+
+        html+="<label class='rowline'><input type='checkbox' class='recRow' data-k='"+k+"'"+(r.unsure?"":" checked")+"><span style='flex:1'>"+
           (r.unsure?"<span class='warnTxt'>⚠ </span>":"")+"<b></b></span><span class='note'>目前 "+(r.it.q||"—")+" → </span><b>"+r.q+r.it.u+"</b></label>";
+      });
+      xrows.forEach((r,k)=>{
+        html+="<label class='rowline'><input type='checkbox' class='recX' data-k='"+k+"' disabled><span style='flex:1'><span class='warnTxt'>⚠ 塗改／看不清 </span><b></b></span><span class='note'>請看照片手填</span><b></b></label>";
       });
       others.forEach((o,k)=>{
         html+="<label class='rowline'><input type='checkbox' class='recOther' data-k='"+k+"'><span style='flex:1'><span class='warnTxt'>清單外</span> <b></b></span><b>"+o.q+o.u+"</b></label>";
@@ -524,7 +609,7 @@ $("file").onchange=async()=>{
       html+="<div class='acts'><button onclick='closeSheet()'>取消，不套用</button><button class='primary' id='recApply'>套用勾選結果</button></div>";
       showSheet(html);
       document.querySelectorAll("#sheet .rowline b").forEach((b,k)=>{
-        const all=rows.map(r=>r.it.n).concat(others.map(o=>o.n));
+        const all=rows.map(r=>r.it.n).concat(xrows.map(r=>r.it.n)).concat(others.map(o=>o.n));
         if(all[k]!=null)b.textContent=all[k];
       });
       $("recApply").onclick=()=>{
@@ -532,12 +617,13 @@ $("file").onchange=async()=>{
         document.querySelectorAll(".recRow:checked").forEach(cb=>{
           const r=rows[+cb.dataset.k]; r.it.q=r.q; r.it.flag=r.unsure; n++;
         });
+        xrows.forEach(r=>{ r.it.flag=true; });
         document.querySelectorAll(".recOther:checked").forEach(cb=>{
           const o=others[+cb.dataset.k];
           items.push({n:o.n,u:o.u,q:validQ(o.q)?o.q:"",flag:false}); n++;
         });
         save(); markListChanged(); closeSheet(); render();
-        scanMsg("已套用辨識結果 "+n+" 項，請再核對一次後送出。",unsure.length>0);
+        scanMsg("已套用辨識結果 "+n+" 項，請再核對一次後送出。"+(xrows.length?"另有 "+xrows.length+" 項塗改／看不清，已在清單標橘色，請看照片手填。":""),unsure.length>0||xrows.length>0);
         toast("已套用辨識結果",true);
       };
     }
