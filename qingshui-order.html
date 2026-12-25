@@ -170,7 +170,7 @@
 const DEFAULT = [["紅蘿蔔", "件"], ["削青", "把"], ["小青", "把"], ["迷你青", "把"], ["薑母", "件"], ["B薑", "件"], ["薑芽", "斤"], ["薑絲", "斤"], ["蒜仁", "斤"], ["水蓮", "包"], ["小玉米", "盒"], ["皇帝豆", "斤"], ["毛豆仁", "包"], ["毛豆莢", "包"], ["敏豆", "包"], ["荷蘭豆", "件"], ["甜豆", "件"], ["日本山藥", "件"], ["茭白筍", "斤"], ["玉米筍", "包"], ["玉米", "包"], ["貝貝南瓜", "件"], ["菠菜", "件"], ["茼蒿", "件"], ["地瓜葉", "件"], ["高麗菜", "件"], ["香菜", "斤"], ["芹菜管", "K"], ["美白菇", "件"], ["鴻喜菇", "件"], ["金針A", "支"], ["小杏B", "包"], ["小杏C", "包"], ["大香菇", "支"], ["小小菇", "支"], ["青龍椒", "包"], ["龍鬚菜", "件"], ["栗子仁", "包"], ["秋葵", "包"], ["娃娃菜", "件"], ["麻竹筍", "件"], ["菱角", "斤"], ["花生", "斤"], ["朝天椒", "件"], ["大辣椒", "件"], ["韭菜花", "把"], ["芥蘭芽", "件"], ["包心白", "件"], ["青花椰", "件"], ["小黃瓜", "件"], ["馬鈴薯", "件"], ["洋蔥", "件"], ["白苦瓜", "件"], ["水果椒", "件"], ["白蘿蔔", "件"], ["節瓜", "件"]
 ].map(a=>({n:a[0],u:a[1],q:a[2]!=null?String(a[2]):"",flag:!!a[3]}));
 
-const BUILD="20261225-1";
+const BUILD="20261225-2";
 // 自動更新：每次開啟時檢查線上版本，較新就自動重新載入，避免瀏覽器快取舊版
 (function(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -598,17 +598,17 @@ $("file").onchange=async()=>{
         "<p class='note'>"+modelNote+"</p>"+(failNote?"<p class='note'><span class='warnTxt'>"+failNote+"</span></p>":"");
       rows.forEach((r,k)=>{
         html+="<label class='rowline'><input type='checkbox' class='recRow' data-k='"+k+"'"+(r.unsure?"":" checked")+"><span style='flex:1'>"+
-          (r.unsure?"<span class='warnTxt'>⚠ </span>":"")+"<b></b></span><span class='note'>目前 "+(r.it.q||"—")+" → </span><b>"+r.q+r.it.u+"</b></label>";
+          (r.unsure?"<span class='warnTxt'>⚠ </span>":"")+"<b class='nm'></b></span><span class='note'>目前 "+(r.it.q||"—")+" → </span><b>"+r.q+r.it.u+"</b></label>";
       });
       xrows.forEach((r,k)=>{
-        html+="<label class='rowline'><input type='checkbox' class='recX' data-k='"+k+"' disabled><span style='flex:1'><span class='warnTxt'>⚠ 塗改／看不清 </span><b></b></span><span class='note'>請看照片手填</span><b></b></label>";
+        html+="<label class='rowline'><input type='checkbox' class='recX' data-k='"+k+"' disabled><span style='flex:1'><span class='warnTxt'>⚠ 塗改／看不清 </span><b class='nm'></b></span><span class='note'>請看照片手填</span><b></b></label>";
       });
       others.forEach((o,k)=>{
-        html+="<label class='rowline'><input type='checkbox' class='recOther' data-k='"+k+"'><span style='flex:1'><span class='warnTxt'>清單外</span> <b></b></span><b>"+o.q+o.u+"</b></label>";
+        html+="<label class='rowline'><input type='checkbox' class='recOther' data-k='"+k+"'><span style='flex:1'><span class='warnTxt'>清單外</span> <b class='nm'></b></span><b>"+o.q+o.u+"</b></label>";
       });
       html+="<div class='acts'><button onclick='closeSheet()'>取消，不套用</button><button class='primary' id='recApply'>套用勾選結果</button></div>";
       showSheet(html);
-      document.querySelectorAll("#sheet .rowline b").forEach((b,k)=>{
+      document.querySelectorAll("#sheet .rowline b.nm").forEach((b,k)=>{
         const all=rows.map(r=>r.it.n).concat(xrows.map(r=>r.it.n)).concat(others.map(o=>o.n));
         if(all[k]!=null)b.textContent=all[k];
       });
